@@ -1,0 +1,51 @@
+# Every claim sortfrontier makes, each tied to the artifact that proves it.
+# Verify integrity with ./scripts/gate.sh; reproduce with ./reproduce.sh.
+
+[project]
+name = "sortfrontier"
+summary = "How long a list a model can sort, how the failure mode shifts from comparison errors to tracking errors with length, and why chain-of-thought does not help sorting."
+language = "Python 3"
+license = "MIT"
+oracles = "ground truth is Python's sorted(); the returned numbers are parsed and scored exactly, with each error classified by multiset comparison. Greedy, temperature 0. No judge, no dataset."
+
+[[claim]]
+id = "pre-registered-prediction"
+statement = "The four-part prediction was written into the README before the full run. Parts 1, 2, and 4 held. Part 3 (CoT extends the frontier, as for arithmetic) was FALSIFIED - CoT does not help sorting and hurts the small model - and is reported as the headline reversal rather than hidden."
+evidence = "README pre-registered prediction; bench_results/frontier.md."
+status = "verified"
+
+[[claim]]
+id = "accuracy-falls-frontier-shrinks"
+statement = "Sort accuracy falls with list length and the smaller model's frontier is shorter: the 1.5B sorts to length 8 at >=0.5 and the 0.5B only to length 5 (direct condition)."
+evidence = "bench_results/frontier.md; tools/verify.py recomputes accuracy by length and the frontiers and asserts the collapse and the size ordering."
+status = "verified"
+
+[[claim]]
+id = "failure-mode-shifts-to-tracking"
+statement = "The failure mode shifts from comparison to tracking: at length 3 essentially all errors keep the numbers (order errors), while by length 16 about 97% of errors drop or alter numbers (set errors) on both models. The bottleneck is holding the numbers, not ordering them."
+evidence = "bench_results/frontier.md set-error fractions; tools/verify.py asserts the set-error fraction is below 0.2 at the shortest length and above 0.8 at the longest for both models."
+status = "verified"
+
+[[claim]]
+id = "cot-does-not-help-sorting"
+statement = "Chain-of-thought does not extend the sort frontier on either model (a wash on the 1.5B, McNemar p=0.12) and significantly hurts the 0.5B (frontier 5 to 3, rescue 8 vs sabotage 27, McNemar p=0.002), because reasoning through a long evolving list introduces set errors."
+evidence = "bench_results/frontier.md; tools/verify.py asserts the CoT frontier does not exceed the direct frontier for either model and that CoT significantly hurts the 0.5B."
+status = "verified"
+
+[[claim]]
+id = "theory-of-when-cot-helps"
+statement = "The result completes a coherent account across companion studies: CoT helps when the intermediate state is a small running scalar (addition, chained addition), hurts when there is no useful state (retrieval multiple choice), and does not help when the state is as large as the answer (sorting a list)."
+evidence = "README 'A theory of when CoT helps'; cross-reference to the arithmetic, depth, and multiple-choice studies."
+status = "verified"
+
+[[claim]]
+id = "no-overclaim"
+statement = "Two sizes, one task, one prompt pair per condition, greedy, n=40 per cell. The order/set split is exact (multiset comparison), not thresholded. Not a claim about larger models or other algorithms. The adversarial review is in REVIEW.md."
+evidence = "README limitations + falsifiers; REVIEW.md."
+status = "verified"
+
+[[claim]]
+id = "clean-build"
+statement = "ruff-clean, mypy --strict clean, 7 pytest tests pass, sources are pure ASCII, the independent verify passes, and no private operating-environment details are present."
+evidence = "scripts/gate.sh."
+status = "verified"
